@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Scara Progresiei</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Progresie">
+<meta name="theme-color" content="#12201b">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2312201b'/%3E%3Cpath d='M20 70 L38 70 L38 50 L50 50 L50 62 L62 62 L62 40 L80 40' stroke='%23c6f135' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2312201b'/%3E%3Cpath d='M20 70 L38 70 L38 50 L50 50 L50 62 L62 62 L62 40 L80 40' stroke='%23c6f135' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12201b;
+    --surface: #1b2c25;
+    --surface-2: #223830;
+    --line: #2e463c;
+    --lime: #c6f135;
+    --lime-dim: #7c9a2c;
+    --coral: #ff6b5b;
+    --text: #eaf2e9;
+    --muted: #8fa396;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(198,241,53,0.07), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:calc(28px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{margin-bottom:20px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--lime);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:44px;
+    letter-spacing:.01em;
+    line-height:0.95;
+    margin:0 0 10px;
+  }
+  header p{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0;max-width:46ch;}
+
+  .week-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:22px;
+  }
+  .week-bar .wk-label{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+  .week-bar .wk-num{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--lime);line-height:1;}
+  #weekUpBtn{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border-radius:10px;
+    padding:13px 18px;
+    border:1px solid var(--lime);
+    background:var(--lime);
+    color:#12200f;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:transform .12s ease, background .12s ease;
+  }
+  #weekUpBtn:hover{background:#d4ff4f;transform:translateY(-1px);}
+  #weekUpBtn:active{transform:translateY(0);}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 20px 18px;
+    margin-bottom:16px;
+  }
+  .card.locked{
+    background:transparent;
+    border-style:dashed;
+    opacity:.7;
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .ex-name{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:24px;
+    letter-spacing:.02em;
+  }
+  .ex-note{color:var(--muted);font-size:12.5px;margin-top:2px;}
+  .new-badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#12200f;
+    background:var(--lime);
+    border-radius:5px;
+    padding:2px 6px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+
+  .now-badge{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 12px;
+    text-align:center;
+    min-width:92px;
+  }
+  .now-badge .val{font-size:19px;font-weight:600;color:var(--lime);}
+  .now-badge .lbl{font-size:9.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+
+  .ladder{
+    display:flex;
+    align-items:flex-end;
+    gap:5px;
+    height:46px;
+    margin:14px 0 12px;
+  }
+  .rung{
+    flex:1;
+    border-radius:4px 4px 2px 2px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+  }
+  .rung.done{background:var(--lime-dim);border-color:var(--lime-dim);}
+  .rung.current{background:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(198,241,53,.5);}
+  .rung.future{border-style:dashed;opacity:.55;}
+
+  .next-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .next-line b{color:var(--text);font-weight:600;}
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  button.ghost{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    border-radius:9px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+  }
+
+  .history{
+    margin-top:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    border-top:1px dashed var(--line);
+    padding-top:10px;
+    display:none;
+  }
+  .history.open{display:block;}
+  .history div{margin-bottom:3px;}
+
+  .locked .lock-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .locked .lock-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--coral);
+  }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:26px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--lime);
+    color:#12200f;
+    font-weight:700;
+    font-size:13.5px;
+    padding:12px 18px;
+    border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    opacity:0;
+    transition:opacity .25s ease, transform .25s ease;
+    max-width:80vw;
+    text-align:center;
+    z-index:10;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .reset-row{text-align:center;margin-top:26px;}
+  .reset-row button{background:transparent;border:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:4px;cursor:pointer;}
+
+  @media (prefers-reduced-motion: reduce){
+    #weekUpBtn, .toast{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Jurnal de antrenament</p>
+    <h1>Scara Progresiei</h1>
+    <p>Antrenează-te toată săptămâna la nivelul curent. Când săptămâna se termină, apeși butonul de mai jos și totul se îngreunează puțin — inclusiv exerciții noi care se deblochează pe măsură ce avansezi.</p>
+  </header>
+
+  <div class="week-bar">
+    <div>
+      <div class="wk-label">Săptămâna</div>
+      <div class="wk-num" id="weekNum">1</div>
+    </div>
+    <button id="weekUpBtn">Am terminat săptămâna ↑</button>
+  </div>
+
+  <div id="cards"></div>
+
+  <div class="reset-row">
+    <button id="resetBtn">Resetează tot progresul</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'workout-progression-v2';
+
+// Reguli de progresie. type: 'reps' (seturi x repetari) sau 'time' (seturi x secunde).
+// unlockWeek: din ce saptamana apare exercitiul (0 = de la inceput).
+const EXERCISES = [
+  {
+    id: 'kneePushup',
+    name: 'Flotări pe genunchi',
+    note: 'Baza pentru brațe și piept.',
+    type: 'reps',
+    start: { sets: 3, val: 5 },
+    step: 2, cap: 12, resetVal: 6,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi — treci la flotări în plan înclinat (mâini pe un scaun).',
+    unlockWeek: 0
+  },
+  {
+    id: 'deskPushup',
+    name: 'Flotări pe birou',
+    note: 'Variantă înclinată, mai ușoară — al doilea exercițiu de brațe.',
+    type: 'reps',
+    start: { sets: 3, val: 4 },
+    step: 2, cap: 12, resetVal: 6,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi — încearcă flotări clasice, pe vârfuri de picioare.',
+    unlockWeek: 0
+  },
+  {
+    id: 'squat',
+    name: 'Genuflexiuni',
+    note: 'Picioare și fund — bază pentru tot ce vine după.',
+    type: 'reps',
+    start: { sets: 3, val: 15 },
+    step: 5, cap: 30, resetVal: 15,
+    variantAt: 6,
+    variantMsg: 'Ai ajuns la 6 seturi — adaugă greutate (ghiozdan) sau treci la genuflexiuni sărite.',
+    unlockWeek: 0
+  },
+  {
+    id: 'plank',
+    name: 'Plank',
+    note: 'Cronometrează — corpul drept, fără să cadă pe genunchi.',
+    type: 'time',
+    start: { sets: 3, val: 25 },
+    step: 10, cap: 60, resetVal: 30,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi de 60s — încearcă plank cu o mână ridicată.',
+    unlockWeek: 0
+  },
+  {
+    id: 'lunges',
+    name: 'Fandări',
+    note: 'Completează genuflexiunile — echilibru și picioare mai puternice.',
+    type: 'reps',
+    start: { sets: 3, val: 8 },
+    step: 2, cap: 16, resetVal: 10,
+    variantAt: 6,
+    variantMsg: 'Ai ajuns la 6 seturi — încearcă fandări cu sărituri.',
+    unlockWeek: 2,
+    unlockMsg: 'Nou: fandările întăresc picioarele dintr-un unghi diferit față de genuflexiuni.'
+  },
+  {
+    id: 'superman',
+    name: 'Superman',
+    note: 'Spate jos și postură — culcat pe burtă, ridici brațele și picioarele.',
+    type: 'reps',
+    start: { sets: 3, val: 10 },
+    step: 3, cap: 20, resetVal: 12,
+    variantAt: 6,
+    variantMsg: 'Ai ajuns la 6 seturi — ține poziția sus 2-3 secunde la fiecare repetare.',
+    unlockWeek: 3,
+    unlockMsg: 'Nou: superman întărește spatele, ca să nu rămână în urma pieptului și brațelor.'
+  },
+  {
+    id: 'chairDips',
+    name: 'Triceps la scaun',
+    note: 'Mâinile pe marginea unui scaun, cobori și urci din brațe.',
+    type: 'reps',
+    start: { sets: 3, val: 6 },
+    step: 2, cap: 14, resetVal: 8,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi — ridică picioarele pe altă suprafață pentru dificultate în plus.',
+    unlockWeek: 4,
+    unlockMsg: 'Nou: tricepsul la scaun lucrează partea din spate a brațelor, unde flotările ajung mai puțin.'
+  },
+  {
+    id: 'mountainClimbers',
+    name: 'Mountain climbers',
+    note: 'Poziție de flotare, aduci genunchii pe rând spre piept, ritmic.',
+    type: 'time',
+    start: { sets: 3, val: 20 },
+    step: 10, cap: 50, resetVal: 30,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi de 50s — crește ritmul cât mai poți controla mișcarea.',
+    unlockWeek: 5,
+    unlockMsg: 'Nou: mountain climbers adaugă puțin cardio și lucrează abdomenul altfel decât plank-ul.'
+  },
+  {
+    id: 'wallSit',
+    name: 'Wall sit',
+    note: 'Spatele lipit de perete, genunchii la 90°, ca și cum ai sta pe un scaun invizibil.',
+    type: 'time',
+    start: { sets: 3, val: 20 },
+    step: 10, cap: 60, resetVal: 30,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi de 60s — încearcă cu o gleznă peste genunchiul opus.',
+    unlockWeek: 6,
+    unlockMsg: 'Nou: wall sit e rezistență pură pentru picioare, fără impact — completează genuflexiunile și fandările.'
+  },
+  {
+    id: 'standardPushup',
+    name: 'Flotări normale',
+    note: 'Corpul drept, sprijin doar pe mâini și vârfuri de picioare — treapta de sus a flotărilor pe genunchi.',
+    type: 'reps',
+    start: { sets: 2, val: 3 },
+    step: 2, cap: 10, resetVal: 4,
+    variantAt: 5,
+    variantMsg: 'Ai ajuns la 5 seturi — încearcă flotări diamant (mâinile apropiate) sau cu picioarele ridicate.',
+    unlockWeek: 7,
+    unlockMsg: 'Nou: flotările normale — treci la ele treptat, chiar dacă la început ies puține repetări bune.'
+  },
+  {
+    id: 'ytw',
+    name: 'Y-T-W pe burtă',
+    note: 'Culcat pe burtă: ridici brațele în formă de Y, apoi T, apoi W — atâtea repetări din fiecare literă cât arată numărul de mai jos.',
+    type: 'reps',
+    start: { sets: 3, val: 6 },
+    step: 2, cap: 14, resetVal: 8,
+    variantAt: 6,
+    variantMsg: 'Ai ajuns la 6 seturi — ține 2 secunde fiecare literă sus, sau ține câte o sticlă de apă în fiecare mână.',
+    unlockWeek: 8,
+    unlockMsg: 'Nou: Y-T-W lucrează mijlocul spatelui și omoplații — completează Superman, care lucrează mai mult spatele jos.'
+  }
+];
+
+function computeNext(cfg, level){
+  if (level.val < cfg.cap){
+    return { sets: level.sets, val: level.val + cfg.step };
+  }
+  return { sets: level.sets + 1, val: cfg.resetVal };
+}
+
+function defaultState(){
+  const exercises = {};
+  EXERCISES.forEach(cfg => {
+    exercises[cfg.id] = { sets: cfg.start.sets, val: cfg.start.val, history: [] };
+  });
+  return { week: 1, exercises };
+}
+
+let state = defaultState();
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if (res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign(defaultState(), parsed);
+      state.exercises = Object.assign(defaultState().exercises, parsed.exercises || {});
+    }
+  }catch(e){
+    // nimic salvat inca
+  }
+  render();
+}
+
+async function saveState(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){
+    console.error('Nu am putut salva progresul', e);
+  }
+}
+
+function fmt(cfg, level){
+  return cfg.type === 'time' ? `${level.sets} × ${level.val}s` : `${level.sets} × ${level.val}`;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function render(){
+  document.getElementById('weekNum').textContent = state.week;
+  const root = document.getElementById('cards');
+  root.innerHTML = '';
+
+  EXERCISES.forEach(cfg => {
+    const unlocked = state.week >= cfg.unlockWeek + 1 || cfg.unlockWeek === 0;
+    const card = document.createElement('div');
+
+    if (!unlocked){
+      card.className = 'card locked';
+      card.innerHTML = `
+        <div class="lock-row">
+          <div>
+            <div class="ex-name">${cfg.name}</div>
+            <div class="ex-note">${cfg.note}</div>
+          </div>
+          <div class="lock-tag">🔒 Săpt. ${cfg.unlockWeek + 1}</div>
+        </div>
+      `;
+      root.appendChild(card);
+      return;
+    }
+
+    const level = state.exercises[cfg.id];
+    const next = computeNext(cfg, level);
+    const hitVariant = level.sets >= cfg.variantAt;
+    const isFresh = cfg.unlockWeek > 0 && state.week === cfg.unlockWeek + 1 && level.history.length === 0;
+
+    const rungs = [];
+    for (let i = 0; i < 8; i++){
+      let cls = 'future';
+      if (i < 3) cls = 'done';
+      else if (i === 3) cls = 'current';
+      rungs.push(`<div class="rung ${cls}" style="height:${18 + i*3.5}px"></div>`);
+    }
+
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="ex-name">${cfg.name}${isFresh ? '<span class="new-badge">Nou</span>' : ''}</div>
+          <div class="ex-note">${hitVariant ? cfg.variantMsg : cfg.note}</div>
+        </div>
+        <div class="now-badge">
+          <div class="val">${fmt(cfg, level)}</div>
+          <div class="lbl">acum</div>
+        </div>
+      </div>
+      <div class="ladder">${rungs.join('')}</div>
+      <div class="next-line">
+        <span>Săptămâna viitoare</span>
+        <b>${fmt(cfg, next)}</b>
+      </div>
+      <div class="actions">
+        <button class="ghost" data-action="history" data-id="${cfg.id}">Istoric (${level.history.length})</button>
+      </div>
+      <div class="history" id="hist-${cfg.id}">
+        ${level.history.length
+          ? level.history.slice().reverse().map(h => `<div>Săpt. ${h.week} — a trecut la ${h.label}</div>`).join('')
+          : '<div>Încă niciun nivel urcat.</div>'}
+      </div>
+    `;
+    root.appendChild(card);
+  });
+
+  root.querySelectorAll('[data-action="history"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(`hist-${btn.dataset.id}`).classList.toggle('open');
+    });
+  });
+}
+
+function endWeek(){
+  const justUnlocked = [];
+
+  EXERCISES.forEach(cfg => {
+    const wasUnlocked = state.week >= cfg.unlockWeek + 1 || cfg.unlockWeek === 0;
+    if (wasUnlocked){
+      const level = state.exercises[cfg.id];
+      const next = computeNext(cfg, level);
+      level.history.push({ week: state.week, label: fmt(cfg, next) });
+      state.exercises[cfg.id] = { ...next, history: level.history };
+    }
+  });
+
+  state.week += 1;
+
+  EXERCISES.forEach(cfg => {
+    if (cfg.unlockWeek > 0 && state.week === cfg.unlockWeek + 1){
+      justUnlocked.push(cfg);
+    }
+  });
+
+  saveState();
+  render();
+
+  if (justUnlocked.length){
+    showToast(`🔓 ${justUnlocked.map(e => e.name).join(', ')} — ${justUnlocked[0].unlockMsg}`);
+  } else {
+    showToast(`Săptămâna ${state.week} — totul e puțin mai greu acum 💪`);
+  }
+}
+
+document.getElementById('weekUpBtn').addEventListener('click', endWeek);
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Sigur vrei să resetezi tot progresul la săptămâna 1?')){
+    state = defaultState();
+    saveState();
+    render();
+  }
+});
+
+loadState();
+</script>
+</body>
+</html>
